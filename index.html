@@ -70,7 +70,7 @@ a.btn{text-decoration:none}
 .credit{display:block;font-size:.8rem;letter-spacing:.02em;color:var(--sand);opacity:.9}
 .credit b{font-weight:500}
 .foot .credit{margin-top:6px;color:var(--sand-ink);opacity:.85}
-@media (max-height:720px){.login-wrap{gap:16px;padding-top:4px}.login-foot{margin-top:10px}.login-brand img{width:112px}.login-card{padding:18px 18px 14px}.login-card p{display:none}}
+@media (max-height:720px){.login-wrap{gap:16px;padding-top:4px}.login-foot{margin-top:10px}.login-brand img{width:112px}.login-card{padding:18px 18px 14px}.login-card p[data-i18n="loginLead"]{display:none}}
 .msg{min-height:1.4em;color:var(--bad);font-size:.88rem;margin:10px 0 0}
 #loading{justify-content:center;align-items:center;gap:28px}
 #loading .login-brand img{width:130px}
@@ -78,6 +78,19 @@ a.btn{text-decoration:none}
 .loading-box .spin{width:28px;height:28px;border-width:3px;border-color:rgba(255,255,255,.22);border-top-color:var(--sand);margin-bottom:6px}
 .loading-box b{font-size:1.1rem}.loading-box small{color:rgba(255,255,255,.7)}
 
+.saved{display:grid;gap:8px}
+.saved-row{display:flex;align-items:center;gap:8px}
+.saved-btn{flex:1;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--surface);cursor:pointer;text-align:start}
+.saved-btn:hover{border-color:var(--navy)}
+.saved-btn .avatar{width:38px;height:38px;border-radius:11px;background:var(--navy);color:var(--sand);font-size:.85rem}
+.saved-btn b{display:block;font-weight:600}
+.saved-btn small{color:var(--muted);font-size:.78rem}
+.saved-x{width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer}
+.saved-x:hover{background:var(--bg);color:var(--bad)}
+.orline{display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:var(--muted);font-size:.8rem}
+.orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+.remember{display:flex;align-items:center;gap:8px;margin:14px 0 16px;color:var(--ink);font-weight:500;cursor:pointer}
+.remember input{width:18px;height:18px;min-height:0;accent-color:var(--navy)}
 /* ============ SHELL ============ */
 #shell{min-height:100%}
 .appbar{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;gap:12px}
@@ -298,6 +311,11 @@ main.no-tabs{padding-bottom:24px}
     <div class="login-card">
       <h1 data-i18n="loginTitle"></h1>
       <p data-i18n="loginLead"></p>
+      <div id="savedBox" hidden>
+        <label data-i18n="savedT"></label>
+        <div id="savedList" class="saved"></div>
+        <div class="orline"><span data-i18n="orOther"></span></div>
+      </div>
       <label for="loginName" data-i18n="name"></label>
       <div class="field"><svg><use href="#i-user"/></svg>
         <input id="loginName" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" data-i18n-ph="namePh"></div>
@@ -305,7 +323,7 @@ main.no-tabs{padding-bottom:24px}
       <div class="field"><svg><use href="#i-lock"/></svg>
         <input id="loginPin" type="password" inputmode="numeric" autocomplete="one-time-code">
         <button type="button" class="eye" id="btnEye" data-i18n="show"></button></div>
-      <div style="height:18px"></div>
+      <label class="remember"><input type="checkbox" id="rememberMe" checked><span data-i18n="rememberMe"></span></label>
       <button id="btnLogin" class="btn" data-i18n="signIn"></button>
       <p id="loginMsg" class="msg" role="alert"></p>
     </div>
@@ -411,6 +429,9 @@ main.no-tabs{padding-bottom:24px}
     <!-- REP DETAIL -->
     <section class="view" id="vRep" hidden></section>
 
+    <!-- MANUAL VISIT (manager / supervisor) -->
+    <section class="view" id="vManual" hidden></section>
+
     <!-- ACCOUNT DETAIL -->
     <section class="view" id="vAcc" hidden></section>
 
@@ -447,6 +468,11 @@ const T = {
     logT:'Log a visit', logX:'Your location is checked automatically.', dashT:'Open dashboard', dashX:'Team, accounts and visits analysis.',
     roleRep:'{ch} sales rep', roleChMgr:'{ch} channel manager', roleDirector:'Sales director', roleSup:'{ch} team supervisor',
     team:'Team', allTeams:'All teams', supShort:'Supervisor', supOf:'Team: {n}', myTeamT:'My team', myTeamX:'Your team’s visits, accounts and performance.',
+    manualBtn:'Add a visit for a team member (no GPS)', manualFor:'Add a visit for {n} (no GPS)', manualT:'Manual visit', manualSub:'Added by a manager – no GPS',
+    manualNote:'This visit is saved without a location and is clearly marked “Manual” with your name and the reason, everywhere it appears.',
+    manualWho:'Team member and time of the visit', mDate:'Visit date', mTime:'Time', mReason:'Why is it added manually?', mReasonPh:'e.g. phone battery died, GPS not working at the clinic…',
+    manualSave:'Save manual visit', manualDone:'Visit saved for {n}', st_MANUAL:'Manual', dEnteredBy:'Added by', dReason:'Reason (manual)',
+    E_NOT_IN_TEAM:'{name} isn’t in your team', E_BAD_DATE:'The visit date must be between {from} and today', E_NEED_REASON:'Write why this visit is added manually',
     navMine:'My stats', myStatsT:'My performance', myStatsX:'Your visits, your doctors and accounts, and all your notes.',
     accountT:'Account', sMyAccounts:'My accounts', sAllAccounts:'All accounts', searchAccounts:'Search by name, area or specialty',
     openAccount:'Open account history', accInfo:'Account details', sHistory:'Visit history & notes', firstVisit:'First visit',
@@ -529,6 +555,11 @@ const T = {
     logT:'سجّل زيارة', logX:'موقعك بيتأكد أوتوماتيك.', dashT:'افتح لوحة المتابعة', dashX:'تحليل الفريق والحسابات والزيارات.',
     roleRep:'مندوب {ch}', roleChMgr:'مدير قناة {ch}', roleDirector:'مدير المبيعات', roleSup:'سوبرفايزر تيم {ch}',
     team:'التيم', allTeams:'كل التيمات', supShort:'سوبرفايزر', supOf:'تيم {n}', myTeamT:'التيم بتاعي', myTeamX:'زيارات وحسابات وأداء التيم بتاعك.',
+    manualBtn:'إضافة زيارة لحد من التيم (من غير GPS)', manualFor:'إضافة زيارة لـ {n} (من غير GPS)', manualT:'زيارة يدوي', manualSub:'بيضيفها المدير – من غير GPS',
+    manualNote:'الزيارة دي بتتحفظ من غير موقع، وبتظهر في كل مكان على إنها "يدوي" ومعاها اسمك والسبب.',
+    manualWho:'مين من التيم ووقت الزيارة', mDate:'تاريخ الزيارة', mTime:'الساعة', mReason:'ليه الزيارة بتتضاف يدوي؟', mReasonPh:'مثلًا: بطارية الموبايل خلصت، الـ GPS مش شغال في العيادة…',
+    manualSave:'حفظ الزيارة اليدوي', manualDone:'الزيارة اتحفظت لـ {n}', st_MANUAL:'يدوي', dEnteredBy:'ضافها', dReason:'السبب (يدوي)',
+    E_NOT_IN_TEAM:'{name} مش في التيم بتاعك', E_BAD_DATE:'تاريخ الزيارة لازم يكون من {from} لحد النهارده', E_NEED_REASON:'اكتب ليه الزيارة بتتضاف يدوي',
     navMine:'أدائي', myStatsT:'أدائي', myStatsX:'زياراتك والدكاترة والحسابات بتاعتك وكل ملاحظاتك.',
     accountT:'الحساب', sMyAccounts:'حساباتي', sAllAccounts:'كل الحسابات', searchAccounts:'دوّر بالاسم أو المنطقة أو التخصص',
     openAccount:'افتح سجل الحساب', accInfo:'بيانات الحساب', sHistory:'سجل الزيارات والملاحظات', firstVisit:'أول زيارة',
@@ -638,7 +669,7 @@ Object.assign(T.en, {
   gNoZoneT:'{area} has no GPS zone', gNoZoneX:'Ask your manager to add {area} in the AreaZones sheet.',
   gNotYourAreaT:'Not your area', gNotYourAreaX:'You’re in {area}, which isn’t one of your assigned areas.', gInArea:'Inside the {area} zone.',
   E_OUTSIDE_AREA:'You’re {dist} outside the {area} zone. Visits in {area} can only be logged from inside it',
-  E_AREA_NO_ZONE:'{area} has no GPS zone. Ask your manager to add it in the AreaZones sheet', E_NOT_YOUR_AREA:'{area} isn’t one of your assigned areas', F_NO_ZONE:'Area has no GPS zone', show:'Show', hide:'Hide', visitsN:'{n} visits', namePh:'Type your name as registered', idleOut:'You were signed out after {min} minutes without activity. Please sign in again.', sessionEnded:'Your session ended. Please sign in again.', E_SESSION_EXPIRED:'Your session ended. Please sign in again', checking:'Checking', loadingT:'Welcome, {name}', loadingX:'Loading your data…', E_MANAGER_NO_VISITS:'Managers don’t log visits', E_TOO_MANY_ATTEMPTS:'Too many wrong attempts. Try again in {min} minutes',
+  E_AREA_NO_ZONE:'{area} has no GPS zone. Ask your manager to add it in the AreaZones sheet', E_NOT_YOUR_AREA:'{area} isn’t one of your assigned areas', F_NO_ZONE:'Area has no GPS zone', show:'Show', hide:'Hide', visitsN:'{n} visits', savedT:'Saved accounts on this phone', orOther:'or sign in with another account', rememberMe:'Remember me on this phone', forget:'Remove this saved account', E_REMEMBER_EXPIRED:'This saved account has expired. Enter your PIN to sign in again', badServer:'The server didn’t answer correctly. Check the Apps Script deployment', oldServer:'Your name and PIN are correct, but Apps Script is still running the old code. Paste the new Code.gs and deploy a New version.', namePh:'Type your name as registered', idleOut:'You were signed out after {min} minutes without activity. Please sign in again.', sessionEnded:'Your session ended. Please sign in again.', E_SESSION_EXPIRED:'Your session ended. Please sign in again', checking:'Checking', loadingT:'Welcome, {name}', loadingX:'Loading your data…', E_MANAGER_NO_VISITS:'Managers don’t log visits', E_TOO_MANY_ATTEMPTS:'Too many wrong attempts. Try again in {min} minutes',
   dgSecure:'Secure page (https)', dgPerm:'Location permission', dgInApp:'In-app browser', dgErr:'Last error', yes:'Yes', no:'No'
 });
 Object.assign(T.ar, {
@@ -676,7 +707,7 @@ Object.assign(T.ar, {
   gNoZoneT:'منطقة {area} ملهاش حدود GPS', gNoZoneX:'اطلب من المدير يضيف {area} في شيت AreaZones.',
   gNotYourAreaT:'دي مش منطقتك', gNotYourAreaX:'إنت في {area}، ودي مش من المناطق المتحددة ليك.', gInArea:'إنت جوه منطقة {area}.',
   E_OUTSIDE_AREA:'إنت بره منطقة {area} بمسافة {dist}. زيارات {area} لازم تتسجل وإنت جوه المنطقة',
-  E_AREA_NO_ZONE:'منطقة {area} ملهاش حدود GPS. اطلب من المدير يضيفها في شيت AreaZones', E_NOT_YOUR_AREA:'{area} مش من المناطق المتحددة ليك', F_NO_ZONE:'المنطقة ملهاش حدود GPS', show:'إظهار', hide:'إخفاء', visitsN:'{n} زيارات', namePh:'اكتب اسمك زي ما هو متسجل', idleOut:'اتعملك خروج بعد {min} دقايق من غير استخدام. سجّل دخول تاني.', sessionEnded:'الجلسة خلصت. سجّل دخول تاني.', E_SESSION_EXPIRED:'الجلسة خلصت. سجّل دخول تاني', checking:'بنتأكد من البيانات', loadingT:'أهلًا، {name}', loadingX:'بنحمّل بياناتك…', E_MANAGER_NO_VISITS:'المديرين مش بيسجلوا زيارات', E_TOO_MANY_ATTEMPTS:'محاولات غلط كتير. جرّب تاني بعد {min} دقايق',
+  E_AREA_NO_ZONE:'منطقة {area} ملهاش حدود GPS. اطلب من المدير يضيفها في شيت AreaZones', E_NOT_YOUR_AREA:'{area} مش من المناطق المتحددة ليك', F_NO_ZONE:'المنطقة ملهاش حدود GPS', show:'إظهار', hide:'إخفاء', visitsN:'{n} زيارات', savedT:'الحسابات المحفوظة على الموبايل ده', orOther:'أو ادخل بحساب تاني', rememberMe:'افتكرني على الموبايل ده', forget:'امسح الحساب المحفوظ', E_REMEMBER_EXPIRED:'الحساب المحفوظ انتهى. اكتب الرقم السري وادخل تاني', badServer:'السيرفر ما ردّش صح. راجع الـ Deployment في Apps Script', oldServer:'الاسم والرقم السري صح، بس Apps Script لسه شغال بالكود القديم. الصق Code.gs الجديد واعمل Deploy بـ New version.', namePh:'اكتب اسمك زي ما هو متسجل', idleOut:'اتعملك خروج بعد {min} دقايق من غير استخدام. سجّل دخول تاني.', sessionEnded:'الجلسة خلصت. سجّل دخول تاني.', E_SESSION_EXPIRED:'الجلسة خلصت. سجّل دخول تاني', checking:'بنتأكد من البيانات', loadingT:'أهلًا، {name}', loadingX:'بنحمّل بياناتك…', E_MANAGER_NO_VISITS:'المديرين مش بيسجلوا زيارات', E_TOO_MANY_ATTEMPTS:'محاولات غلط كتير. جرّب تاني بعد {min} دقايق',
   dgSecure:'صفحة آمنة (https)', dgPerm:'إذن الموقع', dgInApp:'متصفح جوه أبلكيشن', dgErr:'آخر خطأ', yes:'أيوه', no:'لأ'
 });
 
@@ -720,7 +751,7 @@ const LABELS = {};
 Object.values(DETAILS).flat().forEach(f => (f.o || []).forEach(o => LABELS[o[0]] = o));
 const lbl = v => LABELS[v] ? L(LABELS[v]) : v;
 const parseItem = s => { const [en, ar] = String(s).split('|').map(x => x.trim()); return { v: en, en, ar: ar || en }; };
-const ST_COLOR = { VERIFIED:'var(--ok)', NEW_ACCOUNT:'var(--navy-2)', LOCATION_SET:'var(--sand)', OUT_OF_RANGE:'var(--bad)' };
+const ST_COLOR = { VERIFIED:'var(--ok)', NEW_ACCOUNT:'var(--navy-2)', LOCATION_SET:'var(--sand)', OUT_OF_RANGE:'var(--bad)', MANUAL:'#7A5AA6' };
 
 /* ---------------- STATE & UTILS ---------------- */
 const state = { user:null, pin:null, users:null, lists:{}, accounts:[], settings:{maxDistance:300,maxAccuracy:100,block:true},
@@ -743,6 +774,7 @@ const isManager = () => state.user && state.user.role === 'Manager';
 const isSupervisor = () => state.user && state.user.role === 'Supervisor';
 const canDash = () => !!state.user;
 const isSelf = () => state.user && !isManager() && !isSupervisor();
+const canManual = () => isManager() || isSupervisor();
 const listItems = name => (state.lists[name] || []).map(parseItem);
 const chLabel = ch => CH[ch] ? L(CH[ch].label) : ch;
 
@@ -794,7 +826,12 @@ async function api(action, data = {}) {
     res = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body) });
   } catch (e) { throw new Error(t('offline')); }
   let j;
-  try { j = await res.json(); } catch (e) { throw new Error(t('genericError')); }
+  const raw = await res.text();
+  try { j = JSON.parse(raw); }
+  catch (e) {
+    const txt = raw.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+    throw new Error(t('badServer') + (txt ? ' — ' + txt : ' (HTTP ' + res.status + ')'));
+  }
   if (!j.ok) {
     if (j.code === 'SESSION_EXPIRED' && state.user) { signOut('sessionEnded'); }
     throw new Error(translateError(j));
@@ -817,6 +854,7 @@ function setLang(l) {
   lang = l;
   try { localStorage.setItem('sv_lang', l); } catch (e) {}
   applyStatic();
+  renderSaved();
   if (!state.user) return;
   renderBar(); renderHome(); renderMe();
   if (state.view === 'visit' && state.channel) {
@@ -892,11 +930,49 @@ async function startSession(user, token, restore) {
   touchSession(true);
 }
 
+/* ---- saved accounts on this device ("Remember me") ---- */
+const SAVED_KEY = 'sv_saved';
+function savedAccounts() { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch (e) { return []; } }
+function setSaved(list) { try { localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 5))); } catch (e) {} renderSaved(); }
+function rememberAccount(user, key) { setSaved([{ name: user.name, role: user.role, channel: user.channel, key }].concat(savedAccounts().filter(a => a.name !== user.name))); }
+function forgetAccount(name) {
+  const a = savedAccounts().find(x => x.name === name);
+  if (a) fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'forget', remember:a.key }) }).catch(() => {});
+  setSaved(savedAccounts().filter(x => x.name !== name));
+}
+function renderSaved() {
+  const list = savedAccounts();
+  $('savedBox').hidden = !list.length;
+  $('savedList').innerHTML = list.map(a => `<div class="saved-row">
+      <button class="saved-btn" data-saved="${esc(a.name)}"><span class="avatar">${esc(initials(a.name))}</span>
+        <span><b>${esc(a.name)}</b><small>${esc(roleText(a))}</small></span></button>
+      <button class="saved-x" data-forget="${esc(a.name)}" aria-label="${esc(t('forget'))}" title="${esc(t('forget'))}">×</button></div>`).join('');
+}
+async function loginSaved(name) {
+  const a = savedAccounts().find(x => x.name === name); if (!a) return;
+  const btn = document.querySelector(`[data-saved="${CSS.escape(name)}"]`);
+  if (btn) { btn.disabled = true; btn.querySelector('small').textContent = t('checking') + '…'; }
+  try {
+    const auth = await api('login', { remember: a.key });
+    if (!auth.token) throw new Error(t('oldServer'));
+    await startSession(auth.user, auth.token, null);
+    rememberAccount(auth.user, a.key);
+  } catch (e) {
+    state.user = null; state.token = null; clearSession();
+    if (/REMEMBER|expired|انتهى|انتهت/i.test(e.message) || e.message === t('E_REMEMBER_EXPIRED')) { setSaved(savedAccounts().filter(x => x.name !== name)); $('loginName').value = name; $('loginPin').focus(); }
+    screen('login'); renderSaved();
+    $('loginMsg').textContent = e.message;
+  }
+}
+
 async function login(name, pin) {
   const btn = $('btnLogin');
   setBusy(btn, true, 'checking');
   try {
-    const auth = await api('login', { name, pin });     // the PIN is only sent here
+    const remember = $('rememberMe').checked;
+    const auth = await api('login', { name, pin, rememberMe: remember });     // the PIN is only sent here
+    if (!auth.token) throw new Error(t('oldServer'));
+    if (remember && auth.remember) rememberAccount(auth.user, auth.remember);
     $('loginPin').value = '';
     await startSession(auth.user, auth.token, null);
   } catch (e) {
@@ -927,16 +1003,17 @@ function signOut(reasonKey) {
   if (token) api('logout', { token }).catch(() => {});
   Object.assign(state, { user:null, token:null, home:null, view:null, lastResult:null });
   Object.assign(D, { data:null, repName:null, rep:'', team:'', channel:'' });
-  $('loginPin').value = ''; $('loginMsg').textContent = reasonKey ? t(reasonKey, { min: Math.round(idleMs() / 60000) }) : '';
+  $('loginPin').value = ''; $('loginName').value = ''; $('loginMsg').textContent = reasonKey ? t(reasonKey, { min: Math.round(idleMs() / 60000) }) : '';
   closeSheet();
   delete document.body.dataset.ch;
+  renderSaved();
   screen('login');
 }
 function logout() { signOut(''); }
 
 /* ---------------- NAVIGATION ---------------- */
-const VIEWS = { home:'vHome', visit:'vVisit', done:'vDone', dash:'vDash', rep:'vRep', acc:'vAcc', me:'vMe' };
-const TAB_OF = { home:'home', visit:'visit', done:'visit', dash:'dash', rep:'dash', acc:'dash', me:'me' };
+const VIEWS = { home:'vHome', visit:'vVisit', done:'vDone', dash:'vDash', rep:'vRep', acc:'vAcc', manual:'vManual', me:'vMe' };
+const TAB_OF = { home:'home', visit:'visit', done:'visit', dash:'dash', rep:'dash', acc:'dash', manual:'dash', me:'me' };
 
 function go(view) {
   if ((view === 'dash' || view === 'rep') && !canDash()) view = 'home';
@@ -957,17 +1034,19 @@ function go(view) {
   if (view === 'dash') { if (!D.data && !D.loading) loadDash(); else renderDash(); }
   if (view === 'rep') renderRep();
   if (view === 'acc') renderAccount();
+  if (view === 'manual') { if (!canManual()) return go('dash'); if (!D.data && !D.loading) loadDash().then(renderManual); renderManual(); }
   if (view === 'me') renderMe();
 }
 
 function renderBar() {
   if (!state.user) return;
-  const back = state.view === 'visit' || state.view === 'rep' || state.view === 'acc';
+  const back = ['visit', 'rep', 'acc', 'manual'].includes(state.view);
   $('btnBack').hidden = !back;
   $('barMark').style.display = back ? 'none' : '';
   const titles = {
     home: ['CareHub', ''], visit: [t('newVisitTitle'), state.user.name], done: [t('newVisitTitle'), state.user.name],
     dash: [isSupervisor() ? t('myTeamT') : isSelf() ? t('myStatsT') : t('navDash'), state.user.name + ' – ' + roleText()],
+    manual: [t('manualT'), t('manualSub')],
     acc: [A_.data?.account?.name || t('accountT'), A_.data ? placeLabel(A_.data.account.area, A_.data.account.dis) : ''],
     rep: [D.repName || '', (() => { const r = (D.data?.reps || []).find(x => x.name === D.repName); return r ? roleText(r) : ''; })()],
     me: [t('navMe'), state.user.name]
@@ -1111,10 +1190,9 @@ function pick(id) {
   showPicked(); renderResults(); updateGpsUI();
 }
 
-function renderDetails() {
-  const fields = DETAILS[state.channel].concat(COMMON);
-  $('details').innerHTML = fields.map(f => {
-    const id = 'd_' + f.k, cls = f.req ? ' class="req"' : '', label = esc(L(f.l));
+function fieldsHtml(channel, prefix) {
+  return DETAILS[channel].concat(COMMON).map(f => {
+    const id = prefix + f.k, cls = f.req ? ' class="req"' : '', label = esc(L(f.l));
     if (f.t === 'select') return `<label for="${id}"${cls}>${label}</label><select id="${id}">${options(f.o.map(o => ({ v:o[0], en:o[0], ar:o[1] })), 'choose')}</select>`;
     if (f.t === 'textarea') return `<label for="${id}">${label}</label><textarea id="${id}"></textarea>`;
     if (f.t === 'chips') {
@@ -1124,19 +1202,22 @@ function renderDetails() {
     const type = f.t === 'number' ? 'number" inputmode="numeric" min="0' : f.t;
     return `<label for="${id}"${cls}>${label}</label><input id="${id}" type="${type}">`;
   }).join('');
-  $('details').querySelectorAll('select,input,textarea').forEach(el => el.addEventListener('change', updateSave));
 }
-
-function collectDetails() {
+function collectFields(channel, prefix) {
   const out = {}, missing = [];
-  DETAILS[state.channel].concat(COMMON).forEach(f => {
-    const el = $('d_' + f.k);
+  DETAILS[channel].concat(COMMON).forEach(f => {
+    const el = $(prefix + f.k); if (!el) return;
     const v = f.t === 'chips' ? [...el.querySelectorAll('input:checked')].map(i => i.value).join(', ') : el.value.trim();
     out[f.k] = v;
     if (f.req && !v) missing.push(L(f.l));
   });
   return { details: out, missing };
 }
+function renderDetails() {
+  $('details').innerHTML = fieldsHtml(state.channel, 'd_');
+  $('details').querySelectorAll('select,input,textarea').forEach(el => el.addEventListener('change', updateSave));
+}
+function collectDetails() { return collectFields(state.channel, 'd_'); }
 
 function snapshot() {
   const s = { _chips: [...document.querySelectorAll('#vVisit .chips input:checked')].map(i => i.value) };
@@ -1458,6 +1539,7 @@ async function loadDash() {
   if (D.data && D.rep && !repNames().includes(D.rep)) D.rep = '';
   if (state.view === 'dash') renderDash();
   if (state.view === 'rep') renderRep();
+  if (state.view === 'manual') renderManual();
 }
 
 const FIELD_ROLES = ['Rep', 'Supervisor'];
@@ -1508,7 +1590,7 @@ function trendChart(V, from, to) {
 }
 
 function gpsStack(V) {
-  const keys = ['VERIFIED', 'NEW_ACCOUNT', 'LOCATION_SET', 'OUT_OF_RANGE'], total = V.length || 1;
+  const keys = ['VERIFIED', 'NEW_ACCOUNT', 'LOCATION_SET', 'OUT_OF_RANGE', 'MANUAL'].filter(k => k !== 'MANUAL' || V.some(v => v.st === 'MANUAL')), total = V.length || 1;
   const c = Object.fromEntries(keys.map(k => [k, V.filter(v => v.st === k).length]));
   return card(t('sGps'), `<div class="stack">${keys.map(k => c[k] ? `<i style="width:${c[k] / total * 100}%;background:${ST_COLOR[k]}"></i>` : '').join('')}</div>
     <div class="legend">${keys.map(k => `<span><i style="background:${ST_COLOR[k]}"></i>${esc(t('st_' + k))} <b>${fmtN(c[k])}</b></span>`).join('')}</div>`);
@@ -1543,9 +1625,10 @@ function renderDash() {
   if (D.loading) { body.innerHTML = `<div class="dash-loading"><span class="spin dark"></span>${esc(t('loadingDash'))}</div>`; return; }
   if (D.err) { body.innerHTML = `<div class="card"><p class="msg">${esc(D.err)}</p><button class="btn small" id="dRetry">${esc(t('retry'))}</button></div>`; return; }
   if (!D.data) { body.innerHTML = ''; return; }
+  const addBtn = canManual() ? `<button class="btn ghost" data-manual="" style="--accent:var(--navy);margin-bottom:4px">＋ ${esc(t('manualBtn'))}</button>` : '';
   const V = filteredVisits();
   const note = D.rep ? `<p class="note">${esc(t('repFilterNote', { rep: D.rep }))}</p>` : '';
-  body.innerHTML = ({ overview: dashOverview, team: dashTeam, accounts: dashAccounts, visits: dashVisits })[D.tab](V) + (D.tab !== 'team' ? note : '');
+  body.innerHTML = addBtn + ({ overview: dashOverview, team: dashTeam, accounts: dashAccounts, visits: dashVisits })[D.tab](V) + (D.tab !== 'team' ? note : '');
 }
 
 /* ---- Overview ---- */
@@ -1696,6 +1779,75 @@ function renderAccount() {
   el.innerHTML = html;
 }
 
+/* ---- Manual visit: a manager / supervisor adds a visit for a team member, without GPS ---- */
+const M = { rep:'', mode:'existing', picked:null, search:'', from:'dash', saving:false };
+function openManual(rep) { Object.assign(M, { rep: rep || '', mode:'existing', picked:null, search:'', from: state.view }); go('manual'); }
+function manualReps() {
+  return (D.data?.reps || []).filter(r => FIELD_ROLES.includes(r.role) && r.name !== state.user.name).map(r => r.name).sort((a, b) => a.localeCompare(b));
+}
+const manualCh = () => (D.data?.reps.find(r => r.name === M.rep) || {}).ch || '';
+function renderManual() {
+  const el = $('vManual');
+  if (!D.data) { el.innerHTML = `<div class="dash-loading"><span class="spin dark"></span>${esc(t('loading'))}</div>`; return; }
+  const reps = manualReps(), ch = manualCh(), c = CH[ch];
+  const today = todayStr(), minDay = addDays(today, -(Number(state.settings.manualDays) || 7));
+  const now = new Intl.DateTimeFormat('en-GB', { hour:'2-digit', minute:'2-digit', timeZone: TZ }).format(new Date());
+  document.body.dataset.ch = ch || '';
+  el.innerHTML = `
+    <div class="flags" style="margin-top:0">${esc(t('manualNote'))}</div>
+    <div class="step"><p class="step-h"><b>1</b>${esc(t('manualWho'))}</p>
+      <select id="mRep">${`<option value="">${esc(t('choose'))}</option>` + reps.map(n => `<option ${M.rep === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <div class="row2"><div><label for="mDate" class="req">${esc(t('mDate'))}</label><input type="date" id="mDate" value="${today}" min="${minDay}" max="${today}"></div>
+        <div><label for="mTime" class="req">${esc(t('mTime'))}</label><input type="time" id="mTime" value="${now}"></div></div>
+    </div>
+    ${!c ? '' : `<div class="step"><p class="step-h"><b>2</b>${esc(t('whoVisit', { title: L(c.title) }))}</p>
+      <div class="seg"><button data-mmode="existing" aria-pressed="${M.mode === 'existing'}">${esc(t('modeExisting'))}</button><button data-mmode="new" aria-pressed="${M.mode === 'new'}">${esc(t('modeNew'))}</button></div>
+      ${M.mode === 'existing' ? `
+        ${M.picked ? `<div class="picked"><div><strong>${esc(M.picked.name)}</strong><span class="meta">${esc(labelOfListValue(M.picked.cat))} – ${esc(placeLabel(M.picked.area, M.picked.dis))}</span></div><button class="btn ghost small" data-mpick="">${esc(t('change'))}</button></div>`
+        : `<label for="mSearch">${esc(t('search'))}</label><input type="search" id="mSearch" value="${esc(M.search)}" placeholder="${esc(t('searchPh'))}"><ul class="results" id="mList">${manualAccList()}</ul>`}`
+      : `<label for="mName" class="req">${esc(L(c.name))}</label><input id="mName">
+        <label for="mCat" class="req">${esc(L(c.cat))}</label><select id="mCat">${options(listItems(c.catList), 'choose')}</select>
+        <div class="row2"><div><label for="mArea" class="req">${esc(t('area'))}</label><input id="mArea"></div><div><label for="mDistrict">${esc(t('district'))}</label><input id="mDistrict"></div></div>
+        <label for="mAddress">${esc(L(c.address))}</label><input id="mAddress">
+        ${c.contact ? `<div class="row2"><div><label for="mContact">${esc(t('contactName'))}</label><input id="mContact"></div><div><label for="mRole">${esc(t('contactRole'))}</label><input id="mRole"></div></div>` : ''}
+        <label for="mPhone">${esc(t('phone'))}</label><input id="mPhone" type="tel" dir="ltr">`}
+    </div>
+    <div class="step"><p class="step-h"><b>3</b>${esc(t('step2'))}</p>${fieldsHtml(ch, 'm_')}</div>
+    <div class="step"><p class="step-h"><b>4</b>${esc(t('mReason'))}</p>
+      <textarea id="mReason" placeholder="${esc(t('mReasonPh'))}"></textarea></div>
+    <div class="save"><button class="btn" id="mSave" data-i18n="manualSave">${esc(t('manualSave'))}</button></div>`}`;
+}
+function manualAccList() {
+  const q = norm(M.search), ch = manualCh();
+  const list = (D.data?.accounts || []).filter(a => a.ch === ch && (!q || norm(a.name + ' ' + a.area + ' ' + (a.areaAr || '')).includes(q))).slice(0, 40);
+  if (!list.length) return `<li class="empty">${esc(t('noResults', { title: L(CH[ch].title) }))}</li>`;
+  return list.map(a => `<li><button data-mpick="${esc(a.id)}"><span><span>${esc(a.name)}</span><br><span class="meta">${esc(labelOfListValue(a.cat))} – ${esc(placeLabel(a.area, a.dis))}</span></span></button></li>`).join('');
+}
+async function saveManual() {
+  if (M.saving) return;
+  const ch = manualCh();
+  if (!M.rep || !ch) return toast(t('missing', { list: t('manualWho') }), true);
+  const { details, missing } = collectFields(ch, 'm_');
+  const reason = $('mReason').value.trim();
+  if (M.mode === 'existing' && !M.picked) missing.unshift(L(CH[ch].title));
+  if (M.mode === 'new') { if (!$('mName').value.trim()) missing.unshift(L(CH[ch].name)); if (!$('mCat').value) missing.push(L(CH[ch].cat)); if (!$('mArea').value.trim()) missing.push(t('area')); }
+  if (!reason) missing.push(t('mReason'));
+  if (missing.length) return toast(t('missing', { list: missing.join(lang === 'ar' ? '، ' : ', ') }), true);
+  const visit = {
+    rep: M.rep, date: $('mDate').value, time: $('mTime').value, reason, details,
+    accountId: M.mode === 'existing' ? M.picked.id : null,
+    newAccount: M.mode === 'new' ? { name: $('mName').value.trim(), category: $('mCat').value, area: $('mArea').value.trim(), district: $('mDistrict').value.trim(),
+      address: $('mAddress').value.trim(), contactPerson: $('mContact')?.value.trim() || '', contactRole: $('mRole')?.value.trim() || '', phone: $('mPhone').value.trim() } : null
+  };
+  const btn = $('mSave'); M.saving = true; setBusy(btn, true, 'saving');
+  try {
+    await api('manualVisit', { visit });
+    toast(t('manualDone', { n: M.rep }));
+    D.data = null; go(M.from === 'rep' ? 'rep' : 'dash'); if (M.from === 'rep') loadDash();
+  } catch (e) { toast(e.message, true); }
+  finally { M.saving = false; if (document.body.contains(btn)) setBusy(btn, false); }
+}
+
 /* ---- Visits ---- */
 function dashVisits(V) {
   if (!V.length) return card(t('sLog'), emptyMsg());
@@ -1760,6 +1912,7 @@ function renderRep() {
     ${kpi(t('lastVisit'), s.last ? esc(fmtDay(s.last)) : esc(t('never')))}
   </div>`;
   if (!V.length) { el.innerHTML = html + card(t('sDaily'), emptyMsg()); return; }
+  if (canManual() && D.repName !== state.user.name) html = `<button class="btn ghost" data-manual="${esc(D.repName)}" style="--accent:var(--navy);margin-bottom:12px">＋ ${esc(t('manualFor', { n: D.repName }))}</button>` + html;
   html += trendChart(V, D.data.from, D.data.to);
   html += gpsStack(V);
   html += card(t('sOutcome'), barsH(countBy(V, v => v.out), lbl));
@@ -1787,7 +1940,7 @@ function openVisitDetail(id) {
       ${row('dNotes', esc(v.notes))}${row('dNext', esc(v.na))}${row('dNextDate', v.nd ? esc(fmtDay(v.nd)) : '')}
       ${row('dGps', `<span class="badge" style="background:${ST_COLOR[v.st] || 'var(--muted)'}">${esc(t('st_' + v.st))}</span>`)}
       ${row('dDistance', v.dist != null && v.dist !== '' ? esc(fmtDist(v.dist)) : '')}${row('dAccuracy', v.accu != null ? '±' + esc(fmtDist(v.accu)) : '')}
-      ${row('dFlags', flags)}
+      ${row('dFlags', flags)}${row('dEnteredBy', esc(v.by))}${row('dReason', esc(v.why))}
     </dl>
     ${v.lat != null ? `<a class="btn sand" href="https://maps.google.com/?q=${v.lat},${v.lng}" target="_blank" rel="noopener">${esc(t('openMap'))}</a><div style="height:10px"></div>` : ''}
     ${state.view !== 'acc' ? `<button class="btn" data-acc="${esc(v.acc)}">${esc(t('openAccount'))}</button><div style="height:10px"></div>` : ''}
@@ -1800,6 +1953,15 @@ function closeSheet() { $('sheetWrap').hidden = true; delete $('sheet').dataset.
    EVENTS
    ===================================================================== */
 document.addEventListener('click', e => {
+  const mm = e.target.closest('[data-manual],[data-mmode],[data-mpick],#mSave');
+  if (mm) {
+    if (mm.id === 'mSave') return saveManual();
+    if (mm.dataset.manual !== undefined) return openManual(mm.dataset.manual);
+    if (mm.dataset.mmode) { M.mode = mm.dataset.mmode; M.picked = null; return renderManual(); }
+    if (mm.dataset.mpick !== undefined) { M.picked = mm.dataset.mpick ? D.data.accounts.find(a => a.id === mm.dataset.mpick) : null; return renderManual(); }
+  }
+  const sv = e.target.closest('[data-saved],[data-forget]');
+  if (sv) { if (sv.dataset.saved) loginSaved(sv.dataset.saved); else forgetAccount(sv.dataset.forget); return; }
   const el = e.target.closest('[data-go],[data-period],[data-dtab],[data-rep],[data-visit],[data-acc],[data-lang],[data-lang-toggle],[data-close],#btnRefresh,#btnLogout,#dRetry');
   if (!el) { if (e.target === $('sheetWrap')) closeSheet(); return; }
   if (el.dataset.go) return go(el.dataset.go);
@@ -1819,10 +1981,12 @@ document.addEventListener('change', e => {
   const id = e.target.id;
   if (id === 'dCh') { D.channel = e.target.value; D.rep = ''; loadDash(); }
   if (id === 'dRep') { D.rep = e.target.value; renderDash(); }
+  if (id === 'mRep') { M.rep = e.target.value; M.picked = null; M.search = ''; renderManual(); }
   if (id === 'dTeam') { D.team = e.target.value; D.rep = ''; renderDash(); }
   if (id === 'dFrom' || id === 'dTo') { if (id === 'dFrom') D.from = e.target.value; else D.to = e.target.value; if (D.from && D.to) loadDash(); }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'mSearch') { M.search = e.target.value; $('mList').innerHTML = manualAccList(); return; }
   if (e.target.id === 'aSearch') { D.accSearch = e.target.value; $('aList').innerHTML = accountList(); return; }
   if (e.target.id === 'dSearch') { D.search = e.target.value; const V = filteredVisits(); $('dLog').innerHTML = visitLog(V); }
 });
@@ -1836,7 +2000,7 @@ $('btnLogin').onclick = () => {
 $('loginPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); });
 $('btnEye').onclick = () => { const p = $('loginPin'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('btnEye').dataset.i18n = show ? 'hide' : 'show'; $('btnEye').textContent = t($('btnEye').dataset.i18n); };
 $('loginName').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginPin').focus(); });
-$('btnBack').onclick = () => go(state.view === 'acc' ? (A_.from || 'dash') : (state.view === 'rep' || isManager() ? 'dash' : 'home'));
+$('btnBack').onclick = () => go(state.view === 'manual' ? (M.from || 'dash') : state.view === 'acc' ? (A_.from || 'dash') : (state.view === 'rep' || isManager() ? 'dash' : 'home'));
 $('btnAnother').onclick = () => go('visit');
 $('modeExisting').onclick = () => setMode('existing');
 $('modeNew').onclick = () => setMode('new');
@@ -1859,6 +2023,7 @@ setInterval(() => { if (state.user && state.view === 'home' && state.lastVisitAt
   // same tab, used in the last few minutes → stay signed in after a refresh
   if (s && s.token && s.name && Date.now() - (s.lastActive || 0) < (s.idle || 600000)) { lastActive = s.lastActive; resumeSession(s); }
   else { clearSession(); screen('login'); }
+  renderSaved();
 })();
 </script>
 </body>
